@@ -1,0 +1,21 @@
+{
+  "name": "balasha-ro",
+  "version": "2.0.0",
+  "description": "BALASHA.RO — Football predictions platform with AI chatbot",
+  "main": "api/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "vercel": "^33.0.0"
+  },
+  "keywords": ["football", "predictions", "balasha", "tiktok"],
+  "license": "UNLICENSED"
+}

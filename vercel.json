@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "name": "balasha-ro",
+  "builds": [
+    {
+      "src": "api/server.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "public/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/server.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/public/$1"
+    }
+  ],
+  "env": {
+    "API_FOOTBALL_KEY": "@api_football_key",
+    "FOOTBALL_DATA_KEY": "@football_data_key",
+    "ANTHROPIC_API_KEY": "@anthropic_api_key",
+    "ALLOWED_ORIGIN": "@allowed_origin"
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "s-maxage=300" }
+      ]
+    }
+  ]
+}

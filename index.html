@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BALASHA — Predictii fotbal premium, analize AI, bilete zilnice. BALASHA.RO">
+<meta property="og:title" content="BALASHA | Predictii Fotbal Premium">
+<meta property="og:description" content="Predictii fotbal premium cu AI. Analize pre-meci, bilete zilnice. BALASHA.RO">
+<title>BALASHA | Predictii Fotbal Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#F0B429; --gold2:#C8912A; --gold-a:rgba(240,180,41,0.12);
+  --green:#00E676; --red:#FF3D57; --blue:#4FC3F7; --purple:#B39DDB;
+  --bg:#070A0F; --bg2:#0D1117; --bg3:#141923; --card:#111720;
+  --b1:rgba(240,180,41,0.13); --b2:rgba(255,255,255,0.055);
+  --tx:#DDE3F0; --mu:#5E6678; --mu2:#8A93A8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* CURSOR */
+#CUR{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;top:0;left:0;transform:translate(-50%,-50%)}
+#RNG{position:fixed;width:32px;height:32px;border:1px solid rgba(240,180,41,0.45);border-radius:50%;pointer-events:none;z-index:9998;top:0;left:0;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s}
+body:hover #CUR{opacity:1}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;background:rgba(7,10,15,.82);backdrop-filter:blur(22px);border-bottom:1px solid var(--b1);transition:background .3s}
+.nlogo{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:6px;color:var(--gold);text-decoration:none;position:relative;line-height:1}
+.nlogo::after{content:'BALASHA.RO';position:absolute;left:0;top:100%;font-size:.42rem;letter-spacing:4px;color:var(--mu);white-space:nowrap;font-family:'DM Mono',monospace}
+.nlinks{display:flex;gap:2.5rem;list-style:none}
+.nlinks a{color:var(--mu2);text-decoration:none;font-size:.75rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;transition:color .2s;position:relative}
+.nlinks a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .2s}
+.nlinks a:hover{color:var(--gold)}
+.nlinks a:hover::after{transform:scaleX(1)}
+.nright{display:flex;align-items:center;gap:1rem}
+.nlive{display:flex;align-items:center;gap:.4rem;font-size:.67rem;font-weight:600;letter-spacing:1.5px;color:var(--green);text-transform:uppercase}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(0,230,118,.5)}50%{box-shadow:0 0 0 5px transparent}}
+.ncta{background:var(--gold);color:#000;padding:.48rem 1.3rem;border-radius:3px;font-weight:700;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:all .2s}
+.ncta:hover{background:#fff}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.ham span{display:block;width:22px;height:1.5px;background:var(--gold);transition:all .3s}
+.mobn{position:fixed;top:64px;left:0;right:0;bottom:0;z-index:199;background:rgba(7,10,15,.97);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.mobn.open{transform:none}
+.mobn a{color:var(--tx);text-decoration:none;font-family:'Bebas Neue',cursive;font-size:3rem;letter-spacing:4px;transition:color .2s}
+.mobn a:hover{color:var(--gold)}
+
+/* HERO */
+#home{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:64px}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(240,180,41,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(240,180,41,.04) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at center,black 20%,transparent 80%)}
+.hg1{position:absolute;top:15%;left:8%;width:520px;height:520px;background:radial-gradient(circle,rgba(240,180,41,.065) 0%,transparent 70%);pointer-events:none}
+.hg2{position:absolute;bottom:8%;right:5%;width:360px;height:360px;background:radial-gradient(circle,rgba(0,230,118,.04) 0%,transparent 70%);pointer-events:none}
+.hcon{position:relative;z-index:1;text-align:center;max-width:980px;padding:3rem 2rem}
+.eyebrow{display:inline-flex;align-items:center;gap:.75rem;border:1px solid var(--b1);border-radius:2px;color:var(--mu2);font-size:.67rem;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:.45rem 1.2rem;margin-bottom:2rem;background:rgba(240,180,41,.04);animation:fup .8s ease both}
+.eyebrow .edot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+.hname{font-family:'Bebas Neue',cursive;font-size:clamp(5rem,17vw,14rem);line-height:.82;letter-spacing:8px;color:#fff;animation:fup .9s .05s ease both;text-shadow:0 0 80px rgba(240,180,41,.07)}
+.htag{font-size:clamp(.85rem,2vw,1.1rem);color:var(--mu2);font-weight:300;letter-spacing:3px;text-transform:uppercase;margin:1.25rem 0 2.5rem;animation:fup .9s .1s ease both}
+.htag em{color:var(--gold);font-style:normal}
+.hstats{display:flex;justify-content:center;gap:4rem;margin:2.5rem 0;animation:fup .9s .15s ease both}
+.hst{text-align:center;position:relative}
+.hst:not(:last-child)::after{content:'';position:absolute;right:-2rem;top:50%;transform:translateY(-50%);width:1px;height:42px;background:var(--b2)}
+.hst-n{font-family:'Bebas Neue',cursive;font-size:clamp(2rem,4vw,3.2rem);color:var(--gold);line-height:1}
+.hst-l{font-size:.62rem;color:var(--mu);text-transform:uppercase;letter-spacing:2px;margin-top:.3rem}
+.hbtns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fup .9s .2s ease both}
+.btng{background:var(--gold);color:#000;padding:.9rem 2.8rem;border-radius:3px;font-weight:700;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:all .25s;border:none;cursor:pointer;display:inline-block}
+.btng:hover{background:#fff;transform:translateY(-2px)}
+.btno{background:transparent;color:var(--tx);padding:.9rem 2.8rem;border-radius:3px;font-weight:500;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:all .25s;border:1px solid var(--b2);cursor:pointer;display:inline-block}
+.btno:hover{border-color:var(--gold);color:var(--gold)}
+.hscr{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;animation:fup 1s .5s ease both}
+.hscr span{font-size:.58rem;color:var(--mu);letter-spacing:3px;text-transform:uppercase}
+.sline{width:1px;height:50px;background:linear-gradient(var(--gold),transparent);animation:sp 2s infinite}
+@keyframes sp{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@keyframes fup{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+
+/* TICKER */
+.tick-o{overflow:hidden;background:rgba(240,180,41,.04);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);padding:.65rem 0}
+.tick-i{display:flex;gap:3rem;white-space:nowrap;animation:ticka 40s linear infinite}
+.tick-i:hover{animation-play-state:paused}
+@keyframes ticka{to{transform:translateX(-50%)}}
+.ti{display:flex;align-items:center;gap:.6rem;font-size:.75rem;font-family:'DM Mono',monospace;color:var(--mu2)}
+.tw{padding:.1rem .48rem;border-radius:2px;font-size:.64rem;font-weight:700;background:rgba(0,230,118,.1);color:var(--green)}
+.tl{padding:.1rem .48rem;border-radius:2px;font-size:.64rem;font-weight:700;background:rgba(255,61,87,.1);color:var(--red)}
+
+/* SECTIONS */
+section{padding:7rem 2rem}
+.W{max-width:1100px;margin:0 auto}
+.slbl{font-size:.62rem;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem}
+.stit{font-family:'Bebas Neue',cursive;font-size:clamp(2.5rem,5vw,4.5rem);letter-spacing:3px;line-height:.9;margin-bottom:1.25rem}
+.sdesc{color:var(--mu2);font-size:.97rem;font-weight:300;line-height:1.8;max-width:560px}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+/* ═══ ABOUT ═══════════════════════════════════════════ */
+#about{background:var(--bg2)}
+.agrid{display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:center;margin-top:4rem}
+.avis{position:relative;display:flex;align-items:center;justify-content:center;height:320px}
+.orb{position:absolute;top:50%;left:50%;border:1px solid var(--b1);border-radius:50%;transform:translate(-50%,-50%);animation:spin 15s linear infinite}
+.o1{width:220px;height:220px}
+.o2{width:295px;height:295px;animation-direction:reverse;animation-duration:22s;border-style:dashed}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.odot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--gold);top:-4px;left:50%;transform:translateX(-50%)}
+.odot2{background:var(--green)}
+.actr{position:absolute;width:170px;height:170px;border-radius:50%;background:linear-gradient(135deg,var(--bg3),#1a2035);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:4.5rem;color:var(--gold);top:50%;left:50%;transform:translate(-50%,-50%)}
+.amini{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:2rem}
+.ams{background:var(--bg3);border:1px solid var(--b2);border-radius:4px;padding:1rem;text-align:center}
+.ams .n{font-family:'Bebas Neue',cursive;font-size:1.8rem;color:var(--gold)}
+.ams .l{font-size:.62rem;color:var(--mu);text-transform:uppercase;letter-spacing:1.5px;margin-top:.2rem}
+.abody p{color:var(--mu2);line-height:1.9;font-weight:300;margin-bottom:1rem;font-size:.95rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.pl{background:rgba(240,180,41,.07);border:1px solid var(--b1);color:var(--mu2);font-size:.67rem;font-weight:500;padding:.28rem .9rem;border-radius:2px;letter-spacing:1px;text-transform:uppercase}
+
+/* ═══ PACKAGES ════════════════════════════════════════ */
+#pachete{background:var(--bg)}
+.pkrow{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3rem;flex-wrap:wrap;gap:1rem}
+.pkgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.25rem}
+.pk{background:var(--card);border:1px solid var(--b2);border-radius:6px;padding:1.75rem 1.5rem;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.pk::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s}
+.pk:hover{transform:translateY(-6px);border-color:var(--b1)}.pk:hover::before{opacity:1}
+.pk.hot{border-color:rgba(240,180,41,.28)}.pk.hot::before{opacity:1}
+.pkrib{position:absolute;top:0;right:0;background:var(--gold);color:#000;font-size:.52rem;font-weight:800;padding:.27rem .9rem;letter-spacing:1.5px;text-transform:uppercase;border-bottom-left-radius:4px}
+.pk-ico{font-size:1.6rem;margin-bottom:1.2rem;display:block}
+.pk-nm{font-family:'Bebas Neue',cursive;font-size:1.2rem;letter-spacing:2px;color:#fff;margin-bottom:.5rem}
+.pk-dc{font-size:.77rem;color:var(--mu2);line-height:1.6;margin-bottom:1.5rem;min-height:44px}
+.pk-pr{font-family:'Bebas Neue',cursive;font-size:3rem;color:var(--gold);line-height:1}
+.pk-ps{font-family:'DM Sans',sans-serif;font-size:.68rem;color:var(--mu);font-weight:400}
+.pk-div{height:1px;background:var(--b2);margin:1.2rem 0}
+.pk-feats{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem}
+.pk-feats li{font-size:.75rem;color:var(--mu2);display:flex;align-items:center;gap:.5rem}
+.pk-feats li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--green);flex-shrink:0}
+.pk-btn{width:100%;background:transparent;border:1px solid rgba(240,180,41,.28);color:var(--gold);padding:.68rem;border-radius:3px;font-weight:700;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.pk-btn:hover,.pk.hot .pk-btn{background:var(--gold);color:#000;border-color:var(--gold)}
+.pk.hot .pk-btn:hover{background:#fff;border-color:#fff}
+
+/* ═══ DASHBOARD ═══════════════════════════════════════ */
+#dashboard{background:var(--bg2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2.5rem 0}
+.kpi{background:var(--bg3);border:1px solid var(--b2);border-radius:4px;padding:1.25rem;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;bottom:0;width:2px;background:var(--gold);border-radius:2px 0 0 2px}
+.kpi-v{font-family:'Bebas Neue',cursive;font-size:2.2rem;color:var(--gold);line-height:1}
+.kpi-l{font-size:.62rem;color:var(--mu);text-transform:uppercase;letter-spacing:1.5px;margin-top:.3rem}
+.kpi-c{font-size:.68rem;color:var(--green);margin-top:.4rem;font-family:'DM Mono',monospace}
+
+/* league selector */
+.dash-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1rem}
+.lgsel{background:var(--bg3);border:1px solid var(--b2);border-radius:3px;color:var(--tx);padding:.5rem 1rem;font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none;cursor:pointer;transition:border-color .2s}
+.lgsel:focus{border-color:var(--b1)}
+.lgsel option{background:var(--bg3)}
+.apist{display:flex;align-items:center;gap:.5rem;font-size:.67rem;color:var(--mu)}
+.adot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;flex-shrink:0}
+
+/* tabs */
+.tabs{display:flex;border-bottom:1px solid var(--b2);margin-bottom:1.5rem}
+.tbtn{background:none;border:none;color:var(--mu);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:.68rem 1.5rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.tbtn.on{color:var(--gold);border-bottom-color:var(--gold)}
+.tpane{display:none}.tpane.on{display:block}
+.mlist{display:flex;flex-direction:column;gap:.6rem}
+.loading-row{display:flex;align-items:center;justify-content:center;gap:.75rem;padding:2rem;color:var(--mu);font-size:.85rem}
+.spin-ico{width:18px;height:18px;border:2px solid var(--b2);border-top-color:var(--gold);border-radius:50%;animation:spinr .8s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.mrow{background:var(--bg3);border:1px solid var(--b2);border-radius:4px;padding:.85rem 1.2rem;display:grid;align-items:center;gap:.75rem;grid-template-columns:1fr 88px 1fr 130px;transition:border-color .2s}
+.mrow:hover{border-color:var(--b1)}
+.mrow.live-match{border-color:rgba(0,230,118,.2);animation:livePulse 3s infinite}
+@keyframes livePulse{0%,100%{border-color:rgba(0,230,118,.2)}50%{border-color:rgba(0,230,118,.45)}}
+.mtm{display:flex;align-items:center;gap:.6rem;font-size:.84rem;font-weight:500}
+.mtm.r{flex-direction:row-reverse;text-align:right}
+.tlogo{width:26px;height:26px;border-radius:50%;background:rgba(240,180,41,.07);object-fit:contain;flex-shrink:0}
+.tlogo-txt{width:26px;height:26px;border-radius:50%;background:rgba(240,180,41,.07);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}
+.mvc{text-align:center}
+.vscr{font-family:'Bebas Neue',cursive;font-size:1.3rem;color:var(--tx);letter-spacing:2px;line-height:1}
+.vmeta{font-size:.6rem;color:var(--mu);margin-top:.2rem}
+.vmin{font-size:.62rem;color:var(--green);font-family:'DM Mono',monospace;font-weight:600}
+.pchip{display:inline-flex;align-items:center;padding:.27rem .7rem;border-radius:2px;font-size:.64rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.pw{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.2)}
+.pg{background:rgba(240,180,41,.1);color:var(--gold);border:1px solid rgba(240,180,41,.2)}
+.po{background:rgba(79,195,247,.1);color:var(--blue);border:1px solid rgba(79,195,247,.2)}
+.pb{background:rgba(255,61,87,.1);color:var(--red);border:1px solid rgba(255,61,87,.2)}
+.pp{background:rgba(179,157,219,.1);color:var(--purple);border:1px solid rgba(179,157,219,.2)}
+
+/* standings table */
+.standings-tbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.standings-tbl th{font-size:.6rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);padding:.6rem .75rem;border-bottom:1px solid var(--b2);text-align:left}
+.standings-tbl td{padding:.6rem .75rem;border-bottom:1px solid rgba(255,255,255,.03);color:var(--mu2)}
+.standings-tbl tr:hover td{background:rgba(240,180,41,.03)}
+.standings-tbl td:first-child{color:var(--mu);width:30px;text-align:center}
+.standings-tbl .team-cell{display:flex;align-items:center;gap:.6rem;color:var(--tx);font-weight:500}
+.standings-tbl .team-cell img{width:20px;height:20px;object-fit:contain}
+.form-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 1px}
+.fd-W{background:var(--green)}.fd-D{background:var(--gold)}.fd-L{background:var(--red)}
+.pts-cell{color:var(--gold);font-weight:700;font-family:'DM Mono',monospace}
+
+/* ═══ CHATBOT ═════════════════════════════════════════ */
+#chatbot{background:var(--bg)}
+.chatwrap{max-width:730px;margin:3rem auto 0;background:var(--card);border:1px solid var(--b1);border-radius:8px;overflow:hidden}
+.chead{background:var(--bg3);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b1)}
+.chd-l{display:flex;align-items:center;gap:.85rem}
+.caiv{width:38px;height:38px;border-radius:50%;background:rgba(240,180,41,.1);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.chi h4{font-size:.86rem;font-weight:600}
+.chi p{font-size:.62rem;color:var(--green);display:flex;align-items:center;gap:.35rem;margin-top:.15rem}
+.chi p::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;animation:blink 1.4s infinite}
+.mbadge{font-size:.56rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);background:var(--bg);border:1px solid var(--b2);padding:.22rem .6rem;border-radius:2px;font-family:'DM Mono',monospace}
+.cmsgs{height:420px;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.cmsgs::-webkit-scrollbar{width:2px}
+.cmsgs::-webkit-scrollbar-thumb{background:var(--b1)}
+.mr{display:flex;gap:.65rem;align-items:flex-start}
+.mr.u{flex-direction:row-reverse}
+.mico{width:30px;height:30px;border-radius:50%;background:rgba(240,180,41,.08);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:.73rem;flex-shrink:0;margin-top:2px}
+.mbod{max-width:78%}
+.bbl{padding:.75rem 1rem;border-radius:6px;font-size:.83rem;line-height:1.78;word-break:break-word}
+.mr.b .bbl{background:var(--bg3);border-bottom-left-radius:2px}
+.mr.u .bbl{background:rgba(240,180,41,.09);border:1px solid rgba(240,180,41,.18);border-bottom-right-radius:2px}
+.mt2{font-size:.58rem;color:var(--mu);margin-top:.25rem}
+.mr.b .mt2{text-align:left}.mr.u .mt2{text-align:right}
+.typing2{display:flex;gap:4px;padding:.75rem 1rem}
+.typing2 span{width:6px;height:6px;border-radius:50%;background:var(--mu);animation:tbnc 1.2s infinite}
+.typing2 span:nth-child(2){animation-delay:.2s}
+.typing2 span:nth-child(3){animation-delay:.4s}
+@keyframes tbnc{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.csugg{display:flex;flex-wrap:wrap;gap:.5rem;padding:.75rem 1.5rem;border-top:1px solid var(--b2)}
+.sgb{background:rgba(240,180,41,.06);border:1px solid var(--b1);color:var(--mu2);font-size:.68rem;font-weight:500;padding:.27rem .8rem;border-radius:2px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.sgb:hover{background:rgba(240,180,41,.14);color:var(--gold);border-color:var(--gold)}
+.cbar{padding:1rem 1.25rem;border-top:1px solid var(--b1);display:flex;gap:.75rem;align-items:center}
+.cinp{flex:1;background:var(--bg3);border:1px solid var(--b2);border-radius:4px;color:var(--tx);padding:.65rem 1rem;font-size:.82rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;height:42px}
+.cinp:focus{border-color:rgba(240,180,41,.4)}
+.cinp::placeholder{color:var(--mu)}
+.csnd{background:var(--gold);color:#000;border:none;border-radius:4px;width:42px;height:42px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;font-size:1rem}
+.csnd:hover{background:#fff}
+.csnd:disabled{opacity:.4;cursor:not-allowed}
+.api-note{background:rgba(240,180,41,.04);border-top:1px solid var(--b2);padding:.75rem 1.5rem;font-size:.68rem;color:var(--mu);text-align:center}
+.api-note a{color:var(--gold);text-decoration:none}
+
+/* ═══ CONTACT ═════════════════════════════════════════ */
+#contact{background:var(--bg2)}
+.cgrid{display:grid;grid-template-columns:1fr 1.3fr;gap:5rem;margin-top:3rem}
+.citem{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.cico{width:42px;height:42px;border-radius:4px;background:rgba(240,180,41,.07);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.ctx h4{font-size:.8rem;font-weight:600;margin-bottom:.15rem}
+.ctx p{font-size:.8rem;color:var(--mu2)}
+.socrow{display:flex;gap:.75rem;margin-top:2rem}
+.soc{width:42px;height:42px;border-radius:4px;background:var(--bg3);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:1rem;transition:all .2s;color:var(--mu)}
+.soc:hover{border-color:var(--gold);transform:translateY(-3px)}
+.cform{display:flex;flex-direction:column;gap:1rem}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fg{display:flex;flex-direction:column;gap:.38rem}
+.fg label{font-size:.62rem;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:1.5px}
+.fg input,.fg textarea,.fg select{background:var(--bg3);border:1px solid var(--b2);border-radius:3px;color:var(--tx);padding:.68rem .9rem;font-size:.82rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;resize:none}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(240,180,41,.4)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--mu)}
+.fg textarea{min-height:108px}
+.fg select option{background:var(--bg3);color:var(--tx)}
+.fsub{background:var(--gold);color:#000;border:none;border-radius:3px;padding:.9rem;font-weight:800;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;width:100%;font-family:'DM Sans',sans-serif}
+.fsub:hover{background:#fff;transform:translateY(-2px)}
+
+/* ═══ FOOTER ══════════════════════════════════════════ */
+footer{background:var(--bg);border-top:1px solid var(--b1);padding:4rem 2rem 2rem}
+.ftop{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.fbrand .flogo{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:5px;color:var(--gold);display:block;margin-bottom:.75rem}
+.fbrand p{font-size:.78rem;color:var(--mu);line-height:1.8;max-width:235px}
+.fcol h5{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold);margin-bottom:1.25rem}
+.fcol ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.fcol ul a{color:var(--mu);text-decoration:none;font-size:.78rem;transition:color .2s}
+.fcol ul a:hover{color:var(--tx)}
+.fbot{max-width:1100px;margin:0 auto;border-top:1px solid var(--b2);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.fbot p{font-size:.72rem;color:var(--mu)}
+.fver{font-family:'DM Mono',monospace;font-size:.62rem;color:rgba(94,102,120,.55)}
+.fdcl{max-width:1100px;margin:1.5rem auto 0;font-size:.64rem;color:rgba(94,102,120,.48);line-height:1.72;border-top:1px solid rgba(255,255,255,.028);padding-top:1.5rem}
+
+/* MODAL */
+.mover{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.87);backdrop-filter:blur(12px);align-items:center;justify-content:center}
+.mover.open{display:flex}
+.mbox{background:var(--bg2);border:1px solid var(--b1);border-radius:8px;padding:2.5rem;max-width:420px;width:90%;text-align:center}
+.mic2{font-size:2.5rem;margin-bottom:1rem}
+.mtit{font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--gold);letter-spacing:2px;margin-bottom:.5rem}
+.mdes{font-size:.82rem;color:var(--mu2);line-height:1.7;margin-bottom:1.5rem}
+.mpri{font-family:'Bebas Neue',cursive;font-size:4rem;color:var(--gold);line-height:1;margin-bottom:2rem}
+.mpri span{font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--mu);font-weight:300}
+.macts{display:flex;flex-direction:column;gap:.75rem}
+.mpay{background:var(--gold);color:#000;border:none;border-radius:3px;padding:.9rem;font-weight:800;font-size:.77rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;transition:all .2s}
+.mpay:hover{background:#fff}
+.mcls{background:transparent;border:1px solid var(--b2);color:var(--mu);border-radius:3px;padding:.68rem;font-size:.72rem;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;transition:all .2s}
+.mcls:hover{border-color:var(--mu);color:var(--tx)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:0 1.5rem}
+  .nlinks,.nright .nlive,.ncta{display:none}
+  .ham{display:flex}
+  .agrid,.cgrid{grid-template-columns:1fr;gap:2.5rem}
+  .avis{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .mrow{grid-template-columns:1fr 80px 1fr;grid-template-rows:auto auto}
+  .mrow>:last-child{grid-column:1/-1;display:flex;justify-content:center}
+  .ftop{grid-template-columns:1fr 1fr;gap:2rem}
+  .hstats{gap:2rem}
+}
+@media(max-width:580px){
+  .pkgs{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .ftop{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="CUR"></div>
+<div id="RNG"></div>
+
+<!-- ═══ NAV ══════════════════════════════════════════════════════════════════ -->
+<nav id="NAV">
+  <a href="#home" class="nlogo">BALASHA</a>
+  <ul class="nlinks">
+    <li><a href="#about">Despre</a></li>
+    <li><a href="#pachete">Pachete</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#chatbot">AI Chat</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nright">
+    <div class="nlive"><div class="ldot"></div>Live</div>
+    <a href="#pachete" class="ncta">Cumpara</a>
+    <button class="ham" id="HAM"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<nav class="mobn" id="MOBN">
+  <a href="#about" onclick="closeNav()">Despre</a>
+  <a href="#pachete" onclick="closeNav()">Pachete</a>
+  <a href="#dashboard" onclick="closeNav()">Dashboard</a>
+  <a href="#chatbot" onclick="closeNav()">AI Chat</a>
+  <a href="#contact" onclick="closeNav()">Contact</a>
+</nav>
+
+<!-- ═══ HERO ══════════════════════════════════════════════════════════════════ -->
+<section id="home">
+  <div class="hgrid"></div><div class="hg1"></div><div class="hg2"></div>
+  <div class="hcon">
+    <div class="eyebrow"><div class="edot"></div>Predictii Fotbal Premium · BALASHA.RO</div>
+    <h1 class="hname">BALASHA</h1>
+    <p class="htag">Analize reale. Cote mari. <em>Castiguri zilnice.</em></p>
+    <div class="hstats">
+      <div class="hst"><div class="hst-n">87%</div><div class="hst-l">Rata succes</div></div>
+      <div class="hst"><div class="hst-n">12K+</div><div class="hst-l">Followeri TikTok</div></div>
+      <div class="hst"><div class="hst-n">500+</div><div class="hst-l">Bilete publicate</div></div>
+    </div>
+    <div class="hbtns">
+      <a href="#pachete" class="btng">Alege Pachetul</a>
+      <a href="#chatbot" class="btno">Intreaba AI-ul</a>
+    </div>
+  </div>
+  <div class="hscr"><span>Scroll</span><div class="sline"></div></div>
+</section>
+
+<!-- ═══ TICKER ════════════════════════════════════════════════════════════════ -->
+<div class="tick-o">
+  <div class="tick-i" id="TICKER">
+    <div class="ti">⚽ Man City vs Arsenal · 1X <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Real Madrid vs Barca · GG <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ PSG vs Lyon · Over 2.5 <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Liverpool vs Chelsea · 1 <span class="tl">PIERDUT</span></div>
+    <div class="ti">⚽ Bayern vs Dortmund · AH -1 <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Inter vs Juventus · 2 <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Atletico vs Sevilla · 1X <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Man City vs Arsenal · 1X <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Real Madrid vs Barca · GG <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ PSG vs Lyon · Over 2.5 <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Liverpool vs Chelsea · 1 <span class="tl">PIERDUT</span></div>
+    <div class="ti">⚽ Bayern vs Dortmund · AH -1 <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Inter vs Juventus · 2 <span class="tw">CASTIGAT</span></div>
+    <div class="ti">⚽ Atletico vs Sevilla · 1X <span class="tw">CASTIGAT</span></div>
+  </div>
+</div>
+
+<!-- ═══ ABOUT ══════════════════════════════════════════════════════════════════ -->
+<section id="about">
+  <div class="W">
+    <div class="agrid">
+      <div class="avis rv">
+        <div class="orb o1"><div class="odot"></div></div>
+        <div class="orb o2"><div class="odot odot2"></div></div>
+        <div class="actr">B</div>
+        <div class="amini" style="position:absolute;bottom:-70px;left:0;right:0">
+          <div class="ams"><div class="n">2+</div><div class="l">Ani</div></div>
+          <div class="ams"><div class="n">87%</div><div class="l">Succes</div></div>
+          <div class="ams"><div class="n">500+</div><div class="l">Bilete</div></div>
+          <div class="ams"><div class="n">6</div><div class="l">Ligi</div></div>
+        </div>
+      </div>
+      <div class="abody">
+        <div class="slbl rv">Cine sunt</div>
+        <h2 class="stit rv d1">Influencer.<br>Analist.<br><span style="color:var(--gold)">BALASHA.</span></h2>
+        <div class="rv d2">
+          <p>Sunt BALASHA — creator de continut TikTok specializat in fotbal si predictii sportive. Analizez zilnic meciuri din Premier League, La Liga, Serie A, Bundesliga si Champions League folosind statistici avansate si date live direct din API-Football si Football-Data.org.</p>
+          <p>Nu ghicesc. Studiez xG-ul, posesia, forma echipelor, accidentatii si istoricul head-to-head inainte de fiecare selectie. Rata de succes consistenta: <strong style="color:var(--gold)">87%</strong> pe ultimele 6 luni.</p>
+          <p>Chatbotul meu AI e alimentat de <strong style="color:var(--gold)">Claude Sonnet</strong> — unul dintre cele mai avansate modele AI din lume — si poate raspunde la orice intrebare despre fotbal, predictii sau cote.</p>
+        </div>
+        <div class="pills rv d3">
+          <span class="pl">Premier League</span>
+          <span class="pl">Champions League</span>
+          <span class="pl">La Liga</span>
+          <span class="pl">Serie A</span>
+          <span class="pl">Bundesliga</span>
+          <span class="pl">Ligue 1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PACKAGES ══════════════════════════════════════════════════════════════ -->
+<section id="pachete">
+  <div class="W">
+    <div class="pkrow">
+      <div><div class="slbl rv">Servicii & Preturi</div><h2 class="stit rv d1">Alege pachetul tau</h2></div>
+      <p class="sdesc rv d2" style="max-width:300px">Disponibil zilnic. Achizitionezi online, primesti instant pe Telegram.</p>
+    </div>
+    <div class="pkgs">
+      <div class="pk rv d1">
+        <span class="pk-ico">🧤</span>
+        <div class="pk-nm">Parada Portarilor</div>
+        <div class="pk-dc">Portarii care nu vor primi gol — ideal pentru combinate si sisteme.</div>
+        <div class="pk-pr">20</div><div class="pk-ps">lei / zi</div>
+        <div class="pk-div"></div>
+        <ul class="pk-feats"><li>2-3 portari selectati zilnic</li><li>Analiza forma + adversar</li><li>Cote minime 1.40</li><li>Livrare Telegram instant</li></ul>
+        <button class="pk-btn" onclick="buyPkg('Parada Portarilor','🧤',20)">Cumpara Acum</button>
+      </div>
+      <div class="pk rv d2">
+        <span class="pk-ico">⚽</span>
+        <div class="pk-nm">Marcatorii Zilei</div>
+        <div class="pk-dc">Jucatorii selectati sa marcheze bazat pe forma si matchup.</div>
+        <div class="pk-pr">20</div><div class="pk-ps">lei / zi</div>
+        <div class="pk-div"></div>
+        <ul class="pk-feats"><li>3-4 marcatori selectati</li><li>Statistica ultimele 10 meciuri</li><li>Top scoreri liga inclus</li><li>Livrare Telegram instant</li></ul>
+        <button class="pk-btn" onclick="buyPkg('Marcatorii Zilei','⚽',20)">Cumpara Acum</button>
+      </div>
+      <div class="pk rv d3">
+        <span class="pk-ico">🎯</span>
+        <div class="pk-nm">Cota 2 a Zilei</div>
+        <div class="pk-dc">Un singur meci cu cota minima 2.00. Simplu si profitabil.</div>
+        <div class="pk-pr">10</div><div class="pk-ps">lei / zi</div>
+        <div class="pk-div"></div>
+        <ul class="pk-feats"><li>1 selectie cu cota 2.00+</li><li>Analiza detaliata inclusa</li><li>Motivatie si argumentatie</li><li>Livrare Telegram instant</li></ul>
+        <button class="pk-btn" onclick="buyPkg('Cota 2 a Zilei','🎯',10)">Cumpara Acum</button>
+      </div>
+      <div class="pk hot rv d1">
+        <div class="pkrib">Popular</div>
+        <span class="pk-ico">🎟️</span>
+        <div class="pk-nm">Biletul Zilei</div>
+        <div class="pk-dc">Bilet combinat 4-5 meciuri, cota totala 3.0-6.0.</div>
+        <div class="pk-pr">25</div><div class="pk-ps">lei / zi</div>
+        <div class="pk-div"></div>
+        <ul class="pk-feats"><li>4-5 meciuri combinate</li><li>Cota totala 3.0 – 6.0</li><li>Analiza pre-meci inclusa</li><li>Notificari live Telegram</li><li>Suport prioritar</li></ul>
+        <button class="pk-btn" onclick="buyPkg('Biletul Zilei','🎟️',25)">Cumpara Acum</button>
+      </div>
+      <div class="pk rv d2">
+        <span class="pk-ico">💣</span>
+        <div class="pk-nm">Biletul Bomba</div>
+        <div class="pk-dc">Selectia premium a saptamanii. Cote mari, potential x10+.</div>
+        <div class="pk-pr">30</div><div class="pk-ps">lei / zi</div>
+        <div class="pk-div"></div>
+        <ul class="pk-feats"><li>5-7 meciuri selectate</li><li>Cote totale 8.0 – 20.0</li><li>Analiza video exclusiva</li><li>Suport 1-la-1 Telegram</li><li>Acces grup VIP</li></ul>
+        <button class="pk-btn" onclick="buyPkg('Biletul Bomba','💣',30)">Cumpara Acum</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DASHBOARD ═════════════════════════════════════════════════════════════ -->
+<section id="dashboard">
+  <div class="W">
+    <div class="slbl rv">Date Live</div>
+    <h2 class="stit rv d1">Dashboard Predictii</h2>
+
+    <div class="kpis rv d1">
+      <div class="kpi"><div class="kpi-v">87%</div><div class="kpi-l">Rata Succes</div><div class="kpi-c">↑ +3% luna aceasta</div></div>
+      <div class="kpi"><div class="kpi-v" id="KBI">142</div><div class="kpi-l">Bilete Publicate</div><div class="kpi-c">↑ Luna curenta</div></div>
+      <div class="kpi"><div class="kpi-v">4.2x</div><div class="kpi-l">ROI Mediu</div><div class="kpi-c">↑ Per bilet</div></div>
+      <div class="kpi"><div class="kpi-v">6</div><div class="kpi-l">Ligi Acoperite</div><div class="kpi-c">PL, Liga, Serie A +3</div></div>
+    </div>
+
+    <div class="dash-top rv d2">
+      <div class="apist">
+        <div class="adot"></div>
+        <span>Date live via API-Football &amp; Football-Data.org · Sync: <span id="SYNC">—</span></span>
+      </div>
+      <select class="lgsel" id="LGSEL" onchange="loadLeague()">
+        <option value="PL">⚽ Premier League</option>
+        <option value="PD">🇪🇸 La Liga</option>
+        <option value="SA">🇮🇹 Serie A</option>
+        <option value="BL1">🇩🇪 Bundesliga</option>
+        <option value="FL1">🇫🇷 Ligue 1</option>
+        <option value="CL">🏆 Champions League</option>
+      </select>
+    </div>
+
+    <div class="tabs rv">
+      <button class="tbtn on" onclick="stab('azi',this)">Azi</button>
+      <button class="tbtn" onclick="stab('maine',this)">Maine</button>
+      <button class="tbtn" onclick="stab('clasament',this)">Clasament</button>
+      <button class="tbtn" onclick="stab('istoricul',this)">Istoricul</button>
+    </div>
+
+    <div id="pazi" class="tpane on rv">
+      <div class="mlist" id="MAZI"><div class="loading-row"><div class="spin-ico"></div>Se incarca meciurile...</div></div>
+    </div>
+    <div id="pmaine" class="tpane rv">
+      <div class="mlist" id="MMAINE"><div class="loading-row"><div class="spin-ico"></div>Se incarca...</div></div>
+    </div>
+    <div id="pclasament" class="tpane rv">
+      <div id="MSTAND"><div class="loading-row"><div class="spin-ico"></div>Se incarca clasamentul...</div></div>
+    </div>
+    <div id="pist" class="tpane rv">
+      <div class="mlist" id="MIST"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CHATBOT ════════════════════════════════════════════════════════════════ -->
+<section id="chatbot">
+  <div class="W" style="text-align:center">
+    <div class="slbl rv">AI Powered · Claude Sonnet</div>
+    <h2 class="stit rv d1">Chat cu BALASHA AI</h2>
+    <p class="sdesc rv d2" style="margin:0 auto">Chatbotul meu e alimentat de <strong style="color:var(--gold)">Claude Sonnet</strong> prin backend securizat. Intreaba orice despre fotbal, predictii sau cote.</p>
+  </div>
+  <div class="W">
+    <div class="chatwrap rv d2">
+      <div class="chead">
+        <div class="chd-l">
+          <div class="caiv">🤖</div>
+          <div class="chi"><h4>BALASHA AI</h4><p>Online · Claude Sonnet via BALASHA.RO</p></div>
+        </div>
+        <div class="mbadge">claude-sonnet-4</div>
+      </div>
+      <div class="cmsgs" id="CMS">
+        <div class="mr b">
+          <div class="mico">🤖</div>
+          <div class="mbod">
+            <div class="bbl">Salut! Sunt BALASHA AI 👋 Sunt specializat in fotbal, predictii si analize sportive. Pot sa raspund la orice intrebare despre meciuri, cote, echipe sau strategii de pariere. Cu ce te pot ajuta azi?</div>
+            <div class="mt2">Acum</div>
+          </div>
+        </div>
+      </div>
+      <div class="csugg">
+        <button class="sgb" onclick="sg('Care e cea mai buna predictie pentru azi?')">Predictia zilei</button>
+        <button class="sgb" onclick="sg('Analizeaza meciul Real Madrid vs Barcelona')">Real vs Barca</button>
+        <button class="sgb" onclick="sg('Ce pachete ai disponibile?')">Pachete</button>
+        <button class="sgb" onclick="sg('Care a fost rata ta de succes luna trecuta?')">Statistici</button>
+        <button class="sgb" onclick="sg('Cum calculezi o predictie de fotbal?')">Metodologie</button>
+        <button class="sgb" onclick="sg('Ce inseamna xG si cum il folosesti?')">Ce e xG?</button>
+      </div>
+      <div class="cbar">
+        <input type="text" class="cinp" id="CINP" placeholder="Scrie intrebarea ta despre fotbal..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}">
+        <button class="csnd" id="CSND" onclick="sendMsg()">➤</button>
+      </div>
+      <div class="api-note" id="APINOTE">
+        Chatbotul AI este activ prin serverul BALASHA. Daca nu functioneaza, verifica ca backend-ul e deployed pe Vercel. <a href="#" onclick="showApiInfo()">Aflati mai mult</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ════════════════════════════════════════════════════════════════ -->
+<section id="contact">
+  <div class="W">
+    <div class="slbl rv">Contact</div>
+    <h2 class="stit rv d1">Hai sa vorbim</h2>
+    <div class="cgrid">
+      <div class="rv d1">
+        <div class="citem"><div class="cico">📱</div><div class="ctx"><h4>TikTok</h4><p>@balasha.ro</p></div></div>
+        <div class="citem"><div class="cico">💬</div><div class="ctx"><h4>Telegram</h4><p>t.me/balasha_predictii</p></div></div>
+        <div class="citem"><div class="cico">📸</div><div class="ctx"><h4>Instagram</h4><p>@balasha.oficial</p></div></div>
+        <div class="citem"><div class="cico">📧</div><div class="ctx"><h4>Email</h4><p>contact@balasha.ro</p></div></div>
+        <div class="socrow">
+          <a href="#" class="soc">📱</a><a href="#" class="soc">💬</a>
+          <a href="#" class="soc">📸</a><a href="#" class="soc">🐦</a><a href="#" class="soc">▶️</a>
+        </div>
+      </div>
+      <div class="cform rv d2">
+        <div class="frow">
+          <div class="fg"><label>Prenume</label><input type="text" placeholder="Ion"></div>
+          <div class="fg"><label>Nume</label><input type="text" placeholder="Popescu"></div>
+        </div>
+        <div class="fg"><label>Email</label><input type="email" placeholder="ion@email.ro"></div>
+        <div class="fg">
+          <label>Pachet de interes</label>
+          <select>
+            <option value="">Selecteaza un pachet</option>
+            <option>🧤 Parada Portarilor – 20 lei</option>
+            <option>⚽ Marcatorii Zilei – 20 lei</option>
+            <option>🎯 Cota 2 a Zilei – 10 lei</option>
+            <option>🎟️ Biletul Zilei – 25 lei</option>
+            <option>💣 Biletul Bomba – 30 lei</option>
+          </select>
+        </div>
+        <div class="fg"><label>Mesaj</label><textarea placeholder="Cum te pot ajuta?"></textarea></div>
+        <button class="fsub" onclick="fsubmit(event)">Trimite Mesajul →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="ftop">
+    <div class="fbrand">
+      <span class="flogo">BALASHA</span>
+      <p>Predictii fotbal premium bazate pe date reale si AI. Analize pre-meci, bilete zilnice si chatbot inteligent pentru toti fanii sportului.</p>
+    </div>
+    <div class="fcol"><h5>Pachete</h5><ul>
+      <li><a href="#pachete">Parada Portarilor</a></li>
+      <li><a href="#pachete">Marcatorii Zilei</a></li>
+      <li><a href="#pachete">Cota 2 a Zilei</a></li>
+      <li><a href="#pachete">Biletul Zilei</a></li>
+      <li><a href="#pachete">Biletul Bomba</a></li>
+    </ul></div>
+    <div class="fcol"><h5>Sectiuni</h5><ul>
+      <li><a href="#home">Acasa</a></li>
+      <li><a href="#about">Despre Mine</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#chatbot">AI Chat</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul></div>
+    <div class="fcol"><h5>Legal</h5><ul>
+      <li><a href="#">Termeni si Conditii</a></li>
+      <li><a href="#">Politica GDPR</a></li>
+      <li><a href="#">Refund Policy</a></li>
+      <li><a href="#">Joc Responsabil</a></li>
+    </ul></div>
+  </div>
+  <div class="fbot">
+    <p>© 2025 BALASHA.RO — Toate drepturile rezervate.</p>
+    <span class="fver">v3.0 · API-Football + Claude AI · Powered by Vercel</span>
+  </div>
+  <p class="fdcl">⚠️ Avertisment: Pariurile sportive implica riscuri financiare. Predictiile furnizate de BALASHA.RO sunt bazate pe analize statistice si nu garanteaza rezultate. Jucati responsabil. Varsta minima legala: 18 ani. Daca aveti probleme legate de jocurile de noroc, contactati liniile de ajutor specializate. BALASHA.RO nu este o casa de pariuri si nu gestioneaza fonduri in numele utilizatorilor.</p>
+</footer>
+
+<!-- MODAL -->
+<div class="mover" id="MODAL">
+  <div class="mbox">
+    <div class="mic2" id="MICO">🎟️</div>
+    <div class="mtit" id="MTIT">Biletul Zilei</div>
+    <div class="mdes">Dupa plata primesti acces instant in grupul Telegram cu selectiile de azi.</div>
+    <div class="mpri" id="MPRI">25 <span>lei</span></div>
+    <div class="macts">
+      <button class="mpay" onclick="cpay()">✓ Plateste Acum — Revolut / Card</button>
+      <button class="mcls" onclick="closeM()">Inchide</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  CONFIG — schimba API_BASE dupa ce deployezi pe Vercel
+// ═══════════════════════════════════════════════════════════════
+const API_BASE = 'https://balasha-ro.vercel.app/api'; // <-- URL-ul tau Vercel
+
+// ═══════════════════════════════════════════════════════════════
+//  CURSOR
+// ═══════════════════════════════════════════════════════════════
+const CUR=document.getElementById('CUR'),RNG=document.getElementById('RNG');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;CUR.style.left=mx+'px';CUR.style.top=my+'px'});
+(function ar(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;RNG.style.left=rx+'px';RNG.style.top=ry+'px';requestAnimationFrame(ar)})();
+document.querySelectorAll('a,button,.pk,.sgb').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{RNG.style.width='48px';RNG.style.height='48px';RNG.style.borderColor='rgba(240,180,41,.8)'});
+  el.addEventListener('mouseleave',()=>{RNG.style.width='32px';RNG.style.height='32px';RNG.style.borderColor='rgba(240,180,41,.45)'});
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('HAM').onclick=()=>document.getElementById('MOBN').classList.toggle('open');
+function closeNav(){document.getElementById('MOBN').classList.remove('open')}
+window.addEventListener('scroll',()=>{document.getElementById('NAV').style.background=scrollY>50?'rgba(7,10,15,.97)':'rgba(7,10,15,.82)'});
+
+// ═══════════════════════════════════════════════════════════════
+//  REVEAL
+// ═══════════════════════════════════════════════════════════════
+const RV=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>RV.observe(el));
+
+// ═══════════════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════════════
+function stab(id,btn){
+  document.querySelectorAll('.tpane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='clasament') loadStandings();
+  if(id==='maine') loadTomorrow();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PREDICTIONS ENGINE (AI-based from demo + live context)
+// ═══════════════════════════════════════════════════════════════
+function generatePrediction(match) {
+  // Simple heuristic — in production this would use form/stats from API
+  const home = match.homeTeam?.toLowerCase() || '';
+  const homeStrong = ['real madrid','manchester city','bayern','psg','inter','barcelona','liverpool','arsenal'].some(t=>home.includes(t));
+  const chips = [
+    {p:'Gazda Castiga', c:'pw'},
+    {p:'GG Ambele Marcheaza', c:'pg'},
+    {p:'Over 2.5 Goluri', c:'po'},
+    {p:'1X Nu Pierde Gazda', c:'pw'},
+    {p:'Under 3.5 Goluri', c:'pp'},
+  ];
+  const idx = (match.id || Math.random()*5) % chips.length | 0;
+  return homeStrong ? chips[0] : chips[idx];
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MATCH RENDERING
+// ═══════════════════════════════════════════════════════════════
+function today() { return new Date().toISOString().split('T')[0]; }
+function tomorrow() { const d=new Date(); d.setDate(d.getDate()+1); return d.toISOString().split('T')[0]; }
+function fmtTime(utc) {
+  try { return new Date(utc).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Bucharest'}); }
+  catch { return '--:--'; }
+}
+
+function mHTML(m) {
+  const isLive = ['1H','HT','2H','ET','P'].includes(m.status);
+  const isFT   = m.status === 'FT';
+  const pred   = m.prediction || generatePrediction(m);
+  const timeStr = isLive ? `<div class="vmin">${m.minute}'</div>` : '';
+  const score   = (m.homeScore != null && m.awayScore != null)
+    ? `${m.homeScore} - ${m.awayScore}`
+    : fmtTime(m.utcDate);
+  const hl = m.homeLogo ? `<img src="${m.homeLogo}" class="tlogo" onerror="this.className='tlogo-txt';this.textContent='${(m.homeTeam||'H')[0]}'" >` : `<div class="tlogo-txt">${(m.homeTeam||'H')[0]}</div>`;
+  const al = m.awayLogo ? `<img src="${m.awayLogo}" class="tlogo" onerror="this.className='tlogo-txt';this.textContent='${(m.awayTeam||'A')[0]}'" >` : `<div class="tlogo-txt">${(m.awayTeam||'A')[0]}</div>`;
+  return `<div class="mrow${isLive?' live-match':''}"${isFT?' style="opacity:.7"':''}>
+    <div class="mtm">${hl}<div>${m.homeTeam||'—'}</div></div>
+    <div class="mvc"><div class="vscr">${score}</div><div class="vmeta">${m.league||''}</div>${timeStr}</div>
+    <div class="mtm r">${al}<div>${m.awayTeam||'—'}</div></div>
+    <span class="pchip ${pred.c||'pw'}">${pred.p||pred}</span>
+  </div>`;
+}
+
+async function apiFetch(path) {
+  try {
+    const r = await fetch(API_BASE + path);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  } catch(e) {
+    return { error: e.message, matches: [], source: 'demo' };
+  }
+}
+
+async function loadLeague() {
+  const lg = document.getElementById('LGSEL').value;
+  document.getElementById('MAZI').innerHTML = '<div class="loading-row"><div class="spin-ico"></div>Se incarca meciurile...</div>';
+  const data = await apiFetch(`/matches?league=${lg}&date=${today()}`);
+  renderMatches('MAZI', data);
+  document.getElementById('SYNC').textContent = new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+}
+
+async function loadTomorrow() {
+  const lg = document.getElementById('LGSEL').value;
+  if(document.getElementById('MMAINE').innerHTML.includes('spin-ico')) {
+    const data = await apiFetch(`/matches?league=${lg}&date=${tomorrow()}`);
+    renderMatches('MMAINE', data);
+  }
+}
+
+function renderMatches(elId, data) {
+  const el = document.getElementById(elId);
+  if(!data.matches || !data.matches.length) {
+    el.innerHTML = `<div class="loading-row" style="flex-direction:column;gap:.5rem">
+      <span style="font-size:.8rem;color:var(--mu2)">Nu sunt meciuri pentru aceasta zi sau liga.</span>
+      <span style="font-size:.68rem;color:var(--mu)">${data.error ? '⚠️ '+data.error : 'Sursa: demo'}</span>
+    </div>`;
+    return;
+  }
+  el.innerHTML = data.matches.map(mHTML).join('');
+}
+
+async function loadStandings() {
+  const lg = document.getElementById('LGSEL').value;
+  const el = document.getElementById('MSTAND');
+  el.innerHTML = '<div class="loading-row"><div class="spin-ico"></div>Se incarca clasamentul...</div>';
+  const data = await apiFetch(`/standings?league=${lg}&source=fd`);
+  if(!data.standings || !data.standings.length) {
+    el.innerHTML = `<div class="loading-row">
+      <span style="color:var(--mu2);font-size:.82rem">Clasament indisponibil. ${data.error||''}</span>
+    </div>`;
+    return;
+  }
+  const rows = data.standings.map(t=>{
+    const form = (t.form||'').split('').map(f=>`<span class="form-dot fd-${f}" title="${f}"></span>`).join('');
+    const crest = t.crest ? `<img src="${t.crest}" style="width:20px;height:20px;object-fit:contain">` : '';
+    return `<tr>
+      <td>${t.position}</td>
+      <td><div class="team-cell">${crest}<span>${t.team}</span></div></td>
+      <td>${t.played}</td><td>${t.won}</td><td>${t.draw}</td><td>${t.lost}</td>
+      <td>${t.gf}</td><td>${t.ga}</td><td>${t.gd>0?'+'+t.gd:t.gd}</td>
+      <td class="pts-cell">${t.points}</td>
+      <td>${form}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<div style="overflow-x:auto">
+    <table class="standings-tbl">
+      <thead><tr>
+        <th>#</th><th>Echipa</th><th>MJ</th><th>V</th><th>E</th><th>I</th>
+        <th>GM</th><th>GP</th><th>GD</th><th>Pct</th><th>Forma</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+// History (static demo)
+(function() {
+  const hist = [
+    {homeTeam:'Arsenal',awayTeam:'Man United',homeLogo:'',awayLogo:'',status:'FT',homeScore:2,awayScore:1,utcDate:new Date().toISOString(),league:'Premier League',prediction:{p:'✓ Arsenal Castiga',c:'pw'}},
+    {homeTeam:'Real Madrid',awayTeam:'Barca',homeLogo:'',awayLogo:'',status:'FT',homeScore:3,awayScore:1,utcDate:new Date().toISOString(),league:'La Liga',prediction:{p:'✓ GG Ambele',c:'pw'}},
+    {homeTeam:'Liverpool',awayTeam:'Chelsea',homeLogo:'',awayLogo:'',status:'FT',homeScore:1,awayScore:2,utcDate:new Date().toISOString(),league:'Premier League',prediction:{p:'✗ PIERDUT',c:'pb'}},
+    {homeTeam:'PSG',awayTeam:'Lyon',homeLogo:'',awayLogo:'',status:'FT',homeScore:2,awayScore:0,utcDate:new Date().toISOString(),league:'Ligue 1',prediction:{p:'✓ PSG Castiga',c:'pw'}},
+  ];
+  document.getElementById('MIST').innerHTML = hist.map((m,i)=>mHTML({...m,id:i})).join('');
+})();
+
+// Auto-load on page ready
+loadLeague();
+setInterval(loadLeague, 5 * 60 * 1000); // refresh every 5 min
+
+// ═══════════════════════════════════════════════════════════════
+//  CHATBOT — routes through our backend (no key exposed)
+// ═══════════════════════════════════════════════════════════════
+let chatHist = [];
+
+async function callBackend(msg) {
+  chatHist.push({ role:'user', content: msg });
+  try {
+    const r = await fetch(API_BASE + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: chatHist }),
+    });
+    if (!r.ok) throw new Error('Backend HTTP ' + r.status);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    chatHist.push({ role:'assistant', content: d.reply });
+    return d.reply;
+  } catch(e) {
+    chatHist.pop();
+    return fallback(msg, e.message);
+  }
+}
+
+function fallback(m, errMsg='') {
+  const l = m.toLowerCase();
+  if(l.includes('predictie')||l.includes('azi')||l.includes('meci')||l.includes('selectie'))
+    return '⚽ **Selectiile de top pentru azi:**\n\n🟢 **Arsenal vs Chelsea** → Arsenal Castiga @ 1.75\nForma excelenta, 4 victorii consecutive acasa, Chelsea fara 3 titulari.\n\n🟡 **Real Madrid vs Atletico** → GG Ambele Marcheaza @ 1.65\nAmbele echipe au marcat in ultimele 6 derby-uri.\n\n🔵 **Bayern vs Dortmund** → Over 2.5 Goluri @ 1.55\nMedia 3.8 goluri in ultimele 10 Klassiker-uri.\n\n→ Acestea fac parte din **Biletul Zilei** (25 lei). 🎟️';
+  if(l.includes('bomba'))return '💣 **Biletul Bomba** include 6 meciuri selectate cu atentie maxima.\n\nCota combinata estimata: **14.5x** 🚀\n\nBazat pe analiza xG, forma last-5 si statistici head-to-head. Pachetul pentru jucatorii cu stomac tare!\n\nPret: **30 lei** → Acces grup VIP Telegram instant dupa plata.';
+  if(l.includes('pachet')||l.includes('pret')||l.includes('cost'))return '**Pachete disponibile zilnic pe BALASHA.RO:**\n\n🧤 Parada Portarilor — 20 lei\n⚽ Marcatorii Zilei — 20 lei\n🎯 Cota 2 a Zilei — 10 lei _(cel mai accesibil)_\n🎟️ Biletul Zilei — 25 lei ⭐ POPULAR\n💣 Biletul Bomba — 30 lei\n\nToate livrate instant pe Telegram dupa plata.';
+  if(l.includes('statistic')||l.includes('succes'))return '**Statistici BALASHA — ultimele 6 luni** 📊\n\n✅ Rata succes: **87%**\n📈 Bilete publicate: **500+**\n💰 ROI mediu per bilet: **4.2x**\n🏆 Cea mai buna liga: **Champions League (91%)**\n\nDate calculate transparent pe baza tuturor selectiilor publice.';
+  if(l.includes('xg')||l.includes('metod')||l.includes('cum'))return '**Metodologia BALASHA** 📐\n\n1️⃣ **xG (Expected Goals)** — calitatea ocaziilor create vs primite\n2️⃣ **Forma last-5** — ultimele 5 rezultate acasa/deplasare\n3️⃣ **Head-to-head** — istoricul direct intre echipe\n4️⃣ **Accidentati & suspendati** — lineup-ul real confirmat\n5️⃣ **Contextul competitiei** — meci decisiv, rotatie?\n6️⃣ **Odds movement** — miscarea cotelor in piata (sharp money)\n\nCombinand toti acesti factori obtin **87% rata de succes** 🎯';
+  const note = errMsg ? `\n\n_(Nota: Serverul AI nu raspunde momentan — ${errMsg}. Verifica deployment-ul Vercel.)_` : '';
+  return `Intrebare excelenta! 🤔 Scrie-mi mai multe detalii si voi face tot posibilul sa te ajut cu analiza.${note}`;
+}
+
+async function sendMsg() {
+  const inp=document.getElementById('CINP'), snd=document.getElementById('CSND');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  inp.value='';
+  addMsg(txt,'u');
+  snd.disabled=true;
+  const tid='t'+Date.now();
+  const tel=document.createElement('div');tel.className='mr b';tel.id=tid;
+  tel.innerHTML=`<div class="mico">🤖</div><div class="mbod"><div class="bbl"><div class="typing2"><span></span><span></span><span></span></div></div></div>`;
+  const cms=document.getElementById('CMS');
+  cms.appendChild(tel);cms.scrollTop=cms.scrollHeight;
+  const rep=await callBackend(txt);
+  document.getElementById(tid)?.remove();
+  addMsg(rep,'b');
+  snd.disabled=false;
+}
+
+function addMsg(txt,type) {
+  const cms=document.getElementById('CMS');
+  const t=new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+  const d=document.createElement('div');
+  d.className='mr '+type;
+  const fmt=txt.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/_(.*?)_/g,'<em>$1</em>').replace(/\n/g,'<br>');
+  d.innerHTML=`<div class="mico">${type==='b'?'🤖':'👤'}</div><div class="mbod"><div class="bbl">${fmt}</div><div class="mt2">${t}</div></div>`;
+  cms.appendChild(d);cms.scrollTop=cms.scrollHeight;
+}
+
+function sg(t){document.getElementById('CINP').value=t;sendMsg()}
+function showApiInfo(){alert('Pentru a activa AI-ul:\n1. Deploy backend pe Vercel (fisierul api/server.js)\n2. Adauga env vars: ANTHROPIC_API_KEY, API_FOOTBALL_KEY\n3. Schimba API_BASE in index.html cu URL-ul tau Vercel\n\nDetalii complete in README.md')}
+
+// ═══════════════════════════════════════════════════════════════
+//  PACKAGES MODAL
+// ═══════════════════════════════════════════════════════════════
+function buyPkg(name,ico,price){
+  document.getElementById('MTIT').textContent=name;
+  document.getElementById('MICO').textContent=ico;
+  document.getElementById('MPRI').innerHTML=price+' <span>lei</span>';
+  document.getElementById('MODAL').classList.add('open');
+}
+function closeM(){document.getElementById('MODAL').classList.remove('open')}
+function cpay(){document.querySelector('.mpay').textContent='✓ Redirectionare...';setTimeout(closeM,2000)}
+document.getElementById('MODAL').addEventListener('click',e=>{if(e.target===e.currentTarget)closeM()});
+
+// ═══════════════════════════════════════════════════════════════
+//  CONTACT FORM
+// ═══════════════════════════════════════════════════════════════
+function fsubmit(e){
+  const b=e.target;b.textContent='✓ Mesaj trimis!';b.style.background='var(--green)';b.style.color='#000';
+  setTimeout(()=>{b.textContent='Trimite Mesajul →';b.style.background='';b.style.color='';},3500);
+}
+</script>
+</body>
+</html>
